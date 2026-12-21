@@ -39,7 +39,11 @@ func missingImages(res http.ResponseWriter, req *http.Request) {
 		http.Error(res, "Failed to read body "+err.Error(), 400)
 		return
 	}
-	json.Unmarshal(body, &request)
+	err = json.Unmarshal(body, &request)
+	if err != nil {
+		http.Error(res, "Invalid Payload", 400)
+		return
+	}
 
 	if !isDuplicate(request.MissingImage) {
 		file, err := os.OpenFile(missingFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
