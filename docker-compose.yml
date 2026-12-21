@@ -1,10 +1,9 @@
-services:
   missing-bird-images:
     build: .
     container_name: missing_bird_images
     ports:
       - "9000:9000"
     volumes:
-      - ./data:/app/data
+      - ./data:/app/data:Z
     working_dir: /app/data
     restart: unless-stopped
