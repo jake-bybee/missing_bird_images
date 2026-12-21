@@ -24,6 +24,7 @@ func Start() {
 	router := http.NewServeMux()
 	router.HandleFunc("POST /", missingImages)
 	router.HandleFunc("POST /requestBird", requestBirdHandler)
+	router.HandleFunc("GET /requestBird", getRequestedBird)
 
 	fmt.Println("Listening on port 9000")
 	http.ListenAndServe("0.0.0.0:9000", router)
