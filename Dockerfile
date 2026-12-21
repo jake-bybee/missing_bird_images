@@ -19,6 +19,6 @@ RUN apk --no-cache add ca-certificates
 
 COPY --from=builder /bin/missing_bird_images /usr/local/bin/missing_bird_images
 
-EXPOSE 9000
+EXPOSE 9090
 
 ENTRYPOINT ["missing_bird_images"]
