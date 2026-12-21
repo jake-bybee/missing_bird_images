@@ -44,6 +44,12 @@ func missingImages(res http.ResponseWriter, req *http.Request) {
 		http.Error(res, "Invalid Payload", 400)
 		return
 	}
+	fmt.Printf("Raw body: %q | Parsed: %q\n", string(body), request.MissingImage)
+
+	if strings.TrimSpace(request.MissingImage) == "" {
+		http.Error(res, "missing_image field is empty or missing", 400)
+		return
+	}
 
 	if !isDuplicate(request.MissingImage) {
 		file, err := os.OpenFile(missingFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
