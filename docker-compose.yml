@@ -1,3 +1,4 @@
+services:
   missing-bird-images:
     build: .
     container_name: missing_bird_images
