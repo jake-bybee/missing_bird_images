@@ -3,7 +3,7 @@ services:
     build: .
     container_name: missing_bird_images
     ports:
-      - "9090:9090"
+      - "9000:9000"
     volumes:
       - ./data:/app/data
     working_dir: /app/data
