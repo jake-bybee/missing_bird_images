@@ -31,6 +31,20 @@ func Start() {
 
 }
 
+type AddNewImage struct {
+	FileName string `json:"file_name"`
+}
+
+func addNewImage(w http.ResponseWriter, req *http.Request) {
+	bodyBytes, err := io.ReadAll(req.Body)
+	if err != nil {
+		http.Error(w, "Invalid request", 400)
+	}
+	var reqBody AddNewImage
+	json.Unmarshal(bodyBytes, &reqBody)
+
+}
+
 func missingImages(res http.ResponseWriter, req *http.Request) {
 
 	var request MissingImagesRequest
