@@ -10,6 +10,7 @@ import (
 )
 
 var missingFile = "missing_birds.txt"
+var imagesFolder = "newImages"
 
 type MissingImagesRequest struct {
 	MissingImage string `json:"missing_image"`
@@ -25,6 +26,8 @@ func Start() {
 	router.HandleFunc("POST /", missingImages)
 	router.HandleFunc("POST /requestBird", requestBirdHandler)
 	router.HandleFunc("GET /requestBird", getRequestedBird)
+	router.HandleFunc("POST /uploadImage", addNewImage)
+	router.HandleFunc("GET /getImages", getImages)
 
 	fmt.Println("Listening on port 9000")
 	http.ListenAndServe("0.0.0.0:9000", router)
@@ -33,15 +36,74 @@ func Start() {
 
 type AddNewImage struct {
 	FileName string `json:"file_name"`
+	File     []byte `json:"file"`
+}
+
+type SendImage struct {
+	FileName string `json:"file_name"`
+	File     []byte `json:"file"`
+}
+
+func getImages(w http.ResponseWriter, req *http.Request) {
+	files, err := os.ReadDir(imagesFolder)
+	if err != nil {
+		http.Error(w, "Failed to read files", 400)
+		return
+	}
+	retArr := []SendImage{}
+	for _, v := range files {
+		retArr = append(retArr, createSendStruct(v))
+	}
+
+	payload, err := json.Marshal(retArr)
+	if err != nil {
+		http.Error(w, "Failed to marshal data", 400)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(payload)
+
+}
+
+func createSendStruct(file os.DirEntry) SendImage {
+	res := SendImage{}
+	data, err := os.ReadFile(imagesFolder + "/" + file.Name())
+	if err != nil {
+		return SendImage{}
+	}
+	res.File = data
+	res.FileName = file.Name()
+
+	return res
 }
 
 func addNewImage(w http.ResponseWriter, req *http.Request) {
 	bodyBytes, err := io.ReadAll(req.Body)
 	if err != nil {
 		http.Error(w, "Invalid request", 400)
+		return
 	}
 	var reqBody AddNewImage
-	json.Unmarshal(bodyBytes, &reqBody)
+	err = json.Unmarshal(bodyBytes, &reqBody)
+	if err != nil || len(reqBody.FileName) <= 0 || len(reqBody.File) <= 0 {
+		http.Error(w, "Bad request", 400)
+		return
+	}
+	if err := os.MkdirAll(imagesFolder, 0755); err != nil {
+		http.Error(w, "Failed to create directory", 500)
+		return
+	}
+
+	fileName := imagesFolder + "/" + reqBody.FileName
+	err = os.WriteFile(fileName, reqBody.File, 0644)
+	if err != nil {
+		os.Remove(fileName)
+		http.Error(w, "Failed to write file", 400)
+		return
+	}
+
+	w.WriteHeader(200)
 
 }
 
