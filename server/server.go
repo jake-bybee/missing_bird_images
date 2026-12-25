@@ -62,8 +62,28 @@ func getImages(w http.ResponseWriter, req *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	w.Write(payload)
+	_, err = w.Write(payload)
+	if err != nil {
+		http.Error(w, "Failed to write response", 400)
+		return
+	}
 
+	clearImageFolder()
+
+}
+
+func clearImageFolder() {
+	files, err := os.ReadDir(imagesFolder)
+	if err != nil {
+		fmt.Println("Failed to read files", err)
+		return
+	}
+	for _, v := range files {
+		err := os.Remove(imagesFolder + "/" + v.Name())
+		if err != nil {
+			fmt.Println("Failed to remove file", v.Name(), err)
+		}
+	}
 }
 
 func createSendStruct(file os.DirEntry) SendImage {
