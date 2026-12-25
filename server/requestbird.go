@@ -46,7 +46,11 @@ func getRequestedBird(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	os.Truncate(requestBirdFile, 0)
+	err = os.Truncate(requestBirdFile, 0)
+	if err != nil {
+		http.Error(w, "Failed to truncate file", 400)
+		return
+	}
 
 	strContents := strings.TrimSpace(string(contents))
 	response := RequestedBirdResponse{RequestedBird: strContents}
